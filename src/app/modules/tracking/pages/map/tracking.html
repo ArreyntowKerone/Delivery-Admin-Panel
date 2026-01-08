@@ -1,0 +1,180 @@
+<!-- src/app/modules/tracking/tracking.component.html -->
+<div class="tracking-container">
+  <!-- Header -->
+  <div class="tracking-header">
+    <h1>Suivi en Temps Réel</h1>
+    <div class="header-controls">
+      <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+        Actualiser
+      </button>
+      <mat-slide-toggle [(ngModel)]="showAllMarkers" (change)="toggleMarkersVisibility()">
+        Afficher toutes les livraisons
+      </mat-slide-toggle>
+      <mat-slide-toggle [(ngModel)]="autoCenter" (change)="toggleAutoCenter()">
+        Centrage automatique
+      </mat-slide-toggle>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Main Content -->
+  <div class="tracking-content">
+    <!-- Map Section -->
+    <div class="map-section">
+      <mat-card class="map-card">
+        <mat-card-content>
+          <div #mapContainer class="map-container"></div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Side Panel -->
+    <div class="side-panel">
+      <!-- Selected Delivery Person -->
+      <mat-card class="info-card" *ngIf="selectedDeliveryPerson">
+        <mat-card-header>
+          <mat-card-title>Livreur Sélectionné</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="selected-info">
+            <div class="info-header">
+              <h3>{{ selectedDeliveryPerson.name }}</h3>
+              <mat-chip [color]="selectedDeliveryPerson.status === 'available' ? 'primary' : 'accent'" selected>
+                {{ selectedDeliveryPerson.status === 'available' ? 'Disponible' : 'Occupé' }}
+              </mat-chip>
+            </div>
+            
+            <div class="info-details">
+              <p><mat-icon>phone</mat-icon> {{ selectedDeliveryPerson.phone }}</p>
+              <p><mat-icon>local_shipping</mat-icon> {{ selectedDeliveryPerson.vehicleType }}</p>
+              <p><mat-icon>assignment</mat-icon> {{ selectedDeliveryPerson.assignedDeliveries }} livraisons assignées</p>
+              <p><mat-icon>star</mat-icon> Note: {{ selectedDeliveryPerson.rating || 'N/A' }}</p>
+            </div>
+
+            <div class="current-location" *ngIf="selectedDeliveryPerson.currentLocation">
+              <h4>Position actuelle:</h4>
+              <p>Lat: {{ selectedDeliveryPerson.currentLocation.lat | number:'1.4-4' }}</p>
+              <p>Lng: {{ selectedDeliveryPerson.currentLocation.lng | number:'1.4-4' }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Selected Delivery -->
+      <mat-card class="info-card" *ngIf="selectedDelivery">
+        <mat-card-header>
+          <mat-card-title>Livraison Sélectionnée</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="selected-info">
+            <div class="info-header">
+              <h3>Commande {{ selectedDelivery.orderId }}</h3>
+              <mat-chip [color]="getStatusColor(selectedDelivery.status)" selected>
+                {{ getStatusText(selectedDelivery.status) }}
+              </mat-chip>
+            </div>
+            
+            <div class="info-details">
+              <p><mat-icon>person</mat-icon> {{ selectedDelivery.customerName }}</p>
+              <p><mat-icon>location_on</mat-icon> {{ selectedDelivery.deliveryAddress }}</p>
+              <p><mat-icon>access_time</mat-icon> {{ selectedDelivery.estimatedDeliveryTime | date:'HH:mm' }}</p>
+              <p><mat-icon>priority_high</mat-icon> Priorité: {{ selectedDelivery.priority }}</p>
+            </div>
+
+            <div class="delivery-actions">
+              <button mat-button color="primary" (click)="centerOnDelivery()">
+                <mat-icon>center_focus_strong</mat-icon>
+                Centrer
+              </button>
+              <button mat-button color="accent" [routerLink]="['/deliveries', selectedDelivery.id]">
+                <mat-icon>visibility</mat-icon>
+                Détails
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Active Delivery Persons List -->
+      <mat-card class="list-card">
+        <mat-card-header>
+          <mat-card-title>Livreurs Actifs</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-list>
+            <mat-list-item 
+              *ngFor="let person of deliveryPersons"
+              (click)="selectDeliveryPerson(person)"
+              [class.selected]="selectedDeliveryPerson?.id === person.id"
+              class="person-item"
+            >
+              <div matListItemTitle>{{ person.name }}</div>
+              <div matListItemLine>{{ person.vehicleType }}</div>
+              <div matListItemLine class="status-line">
+                <mat-chip [color]="person.status === 'available' ? 'primary' : 'accent'" selected>
+                  {{ person.status === 'available' ? 'Disponible' : 'Occupé' }}
+                </mat-chip>
+                <span class="delivery-count">{{ person.assignedDeliveries }} livraisons</span>
+              </div>
+            </mat-list-item>
+          </mat-list>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Active Deliveries List -->
+      <mat-card class="list-card">
+        <mat-card-header>
+          <mat-card-title>Livraisons Actives</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-list>
+            <mat-list-item 
+              *ngFor="let delivery of activeDeliveries"
+              (click)="selectDelivery(delivery)"
+              [class.selected]="selectedDelivery?.id === delivery.id"
+              class="delivery-item"
+            >
+              <div matListItemTitle>Commande {{ delivery.orderId }}</div>
+              <div matListItemLine>{{ delivery.customerName }}</div>
+              <div matListItemLine class="status-line">
+                <mat-chip [color]="getStatusColor(delivery.status)" selected>
+                  {{ getStatusText(delivery.status) }}
+                </mat-chip>
+                <span class="priority">{{ delivery.priority }}</span>
+              </div>
+            </mat-list-item>
+          </mat-list>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <mat-card class="legend-card">
+    <mat-card-content>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-color delivery-person"></div>
+          <span>Livreur</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color delivery-location"></div>
+          <span>Point de livraison</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color customer-location"></div>
+          <span>Client</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-route"></div>
+          <span>Itinéraire</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

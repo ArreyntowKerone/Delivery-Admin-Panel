@@ -1,0 +1,192 @@
+/* src/app/shared/components/confirm-dialog/confirm-dialog.component.scss */
+.confirm-dialog-container {
+  min-width: 300px;
+  max-width: 500px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 20px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .header-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .close-button {
+    color: #666;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #333;
+    }
+  }
+}
+
+.dialog-content {
+  padding: 0 24px 20px;
+  margin: 0;
+
+  .message-container {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+
+    .message-icon {
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .message-text {
+      font-size: 16px;
+      line-height: 1.5;
+      color: #555;
+      margin: 0;
+      flex: 1;
+
+      ::ng-deep {
+        p {
+          margin: 0 0 10px 0;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+        }
+
+        strong {
+          color: #333;
+          font-weight: 600;
+        }
+
+        .highlight {
+          color: #f44336;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}
+
+.dialog-actions {
+  padding: 16px 24px;
+  margin: 0;
+  background: #f9f9f9;
+  border-top: 1px solid #eee;
+  border-radius: 0 0 8px 8px;
+
+  .cancel-button {
+    color: #666;
+    padding: 8px 24px;
+    font-weight: 500;
+
+    &:hover {
+      background-color: #f0f0f0;
+    }
+  }
+
+  .confirm-button {
+    padding: 8px 32px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+    &.dangerous {
+      background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+      color: white;
+
+      &:hover {
+        background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+        box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+      }
+    }
+
+    &:not(.dangerous) {
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+      }
+    }
+  }
+}
+
+// Animation for dialog
+:host {
+  animation: dialogEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes dialogEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// Responsive design
+@media (max-width: 600px) {
+  .confirm-dialog-container {
+    min-width: 280px;
+    max-width: 90vw;
+  }
+
+  .dialog-header {
+    padding: 16px 20px 0;
+
+    h2 {
+      font-size: 18px;
+    }
+  }
+
+  .dialog-content {
+    padding: 0 20px 16px;
+
+    .message-container {
+      gap: 12px;
+
+      .message-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+      }
+
+      .message-text {
+        font-size: 15px;
+      }
+    }
+  }
+
+  .dialog-actions {
+    padding: 12px 20px;
+    flex-direction: column;
+    gap: 10px;
+
+    button {
+      width: 100%;
+    }
+  }
+}

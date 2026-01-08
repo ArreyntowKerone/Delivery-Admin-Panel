@@ -1,0 +1,288 @@
+<!-- src/app/modules/delivery-persons/delivery-persons.component.html -->
+<div class="delivery-persons-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>Gestion des Livreurs</h1>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="loadDeliveryPersons()" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+        Actualiser
+      </button>
+      <button mat-raised-button color="warn" (click)="deleteSelected()" [disabled]="selectedCount === 0">
+        <mat-icon>delete</mat-icon>
+        Supprimer ({{ selectedCount }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-grid">
+        <!-- Search -->
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher</mat-label>
+          <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()" placeholder="Nom, email, téléphone...">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <!-- Status Filter -->
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-select [(ngModel)]="statusFilter" (ngModelChange)="applyFilter()">
+            <mat-option value="all">Tous les statuts</mat-option>
+            <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+              {{ status.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Vehicle Filter -->
+        <mat-form-field appearance="outline">
+          <mat-label>Véhicule</mat-label>
+          <mat-select [(ngModel)]="vehicleFilter" (ngModelChange)="applyFilter()">
+            <mat-option value="all">Tous les véhicules</mat-option>
+            <mat-option *ngFor="let vehicle of vehicleTypes" [value]="vehicle.value">
+              {{ vehicle.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Clear Filters -->
+        <button mat-button color="accent" (click)="clearFilters()">
+          <mat-icon>clear_all</mat-icon>
+          Effacer les filtres
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Form Section -->
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>{{ isEditing ? 'Modifier le livreur' : 'Ajouter un nouveau livreur' }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="personForm" class="person-form">
+        <div class="form-grid">
+          <!-- Name -->
+          <mat-form-field appearance="outline">
+            <mat-label>Nom complet</mat-label>
+            <input matInput formControlName="name" placeholder="John Doe">
+            <mat-error *ngIf="personForm.get('name')?.hasError('required')">
+              Le nom est obligatoire
+            </mat-error>
+            <mat-error *ngIf="personForm.get('name')?.hasError('minlength')">
+              Minimum 2 caractères
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Email -->
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="john@example.com">
+            <mat-error *ngIf="personForm.get('email')?.hasError('required')">
+              L'email est obligatoire
+            </mat-error>
+            <mat-error *ngIf="personForm.get('email')?.hasError('email')">
+              Email invalide
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Phone -->
+          <mat-form-field appearance="outline">
+            <mat-label>Téléphone</mat-label>
+            <input matInput formControlName="phone" placeholder="0612345678">
+            <mat-error *ngIf="personForm.get('phone')?.hasError('required')">
+              Le téléphone est obligatoire
+            </mat-error>
+            <mat-error *ngIf="personForm.get('phone')?.hasError('pattern')">
+              Format invalide (10 chiffres)
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Vehicle Type -->
+          <mat-form-field appearance="outline">
+            <mat-label>Type de véhicule</mat-label>
+            <mat-select formControlName="vehicleType">
+              <mat-option *ngFor="let vehicle of vehicleTypes" [value]="vehicle.value">
+                {{ vehicle.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="personForm.get('vehicleType')?.hasError('required')">
+              Le type de véhicule est obligatoire
+            </mat-error>
+          </mat-form-field>
+
+          <!-- License Plate -->
+          <mat-form-field appearance="outline">
+            <mat-label>Plaque d'immatriculation</mat-label>
+            <input matInput formControlName="licensePlate" placeholder="AB-123-CD">
+          </mat-form-field>
+
+          <!-- Active Status -->
+          <div class="checkbox-field">
+            <mat-checkbox formControlName="isActive" color="primary">
+              Livreur actif
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button mat-button type="button" (click)="resetForm()">
+            Annuler
+          </button>
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="button"
+            (click)="isEditing ? updatePerson() : createPerson()"
+            [disabled]="personForm.invalid || isLoading"
+          >
+            {{ isEditing ? 'Mettre à jour' : 'Ajouter le livreur' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      <div class="table-responsive">
+        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z0">
+          <!-- Select Checkbox -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                [checked]="isAllSelected()"
+                [indeterminate]="selection.size > 0 && !isAllSelected()"
+                (change)="toggleAllSelection()"
+              >
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let person">
+              <mat-checkbox
+                [checked]="isSelected(person.id)"
+                (change)="toggleSelection(person.id)"
+              >
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Name -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
+            <td mat-cell *matCellDef="let person">
+              <div class="person-name">
+                <strong>{{ person.name }}</strong>
+                <span class="email">{{ person.email }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Contact -->
+          <ng-container matColumnDef="contact">
+            <th mat-header-cell *matHeaderCellDef>Contact</th>
+            <td mat-cell *matCellDef="let person">
+              <div class="contact-info">
+                <p><mat-icon>phone</mat-icon> {{ person.phone }}</p>
+                <p><mat-icon>email</mat-icon> {{ person.email }}</p>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Vehicle -->
+          <ng-container matColumnDef="vehicle">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Véhicule</th>
+            <td mat-cell *matCellDef="let person">
+              <div class="vehicle-info">
+                <mat-icon class="vehicle-icon">{{ getVehicleIcon(person.vehicleType) }}</mat-icon>
+                <span>{{ getVehicleText(person.vehicleType) }}</span>
+                <span *ngIf="person.licensePlate" class="license-plate">
+                  {{ person.licensePlate }}
+                </span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Status -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+            <td mat-cell *matCellDef="let person">
+              <mat-chip [color]="getStatusColor(person.status)" selected>
+                {{ getStatusText(person.status) }}
+              </mat-chip>
+              <div class="status-details">
+                <span *ngIf="!person.isActive" class="inactive">Inactif</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Metrics -->
+          <ng-container matColumnDef="metrics">
+            <th mat-header-cell *matHeaderCellDef>Métriques</th>
+            <td mat-cell *matCellDef="let person">
+              <div class="metrics">
+                <div class="metric-item">
+                  <mat-icon>assignment</mat-icon>
+                  <span>{{ person.assignedDeliveries }} assignées</span>
+                </div>
+                <div class="metric-item">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>{{ person.completedDeliveries }} terminées</span>
+                </div>
+                <div class="metric-item" *ngIf="person.rating">
+                  <mat-icon>star</mat-icon>
+                  <span>{{ person.rating }}/5</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let person">
+              <div class="action-buttons">
+                <button mat-icon-button color="primary" (click)="editPerson(person)" matTooltip="Modifier">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="accent" routerLink="/tracking" [queryParams]="{ personId: person.id }" matTooltip="Suivre sur la carte">
+  <mat-icon>location_on</mat-icon>
+</button>
+                <button mat-icon-button color="warn" (click)="deletePerson(person)" matTooltip="Supprimer">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <!-- Empty State -->
+        <div *ngIf="dataSource.data.length === 0" class="empty-state">
+          <mat-icon>people</mat-icon>
+          <h3>Aucun livreur trouvé</h3>
+          <p>Ajoutez votre premier livreur en utilisant le formulaire ci-dessus</p>
+        </div>
+
+        <!-- Paginator -->
+        <mat-paginator
+          [pageSizeOptions]="[5, 10, 25, 100]"
+          showFirstLastButtons
+          aria-label="Select page of delivery persons"
+        >
+        </mat-paginator>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

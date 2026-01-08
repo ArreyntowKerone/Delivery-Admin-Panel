@@ -1,0 +1,125 @@
+<!-- src/app/shared/components/assign-delivery-dialog/assign-delivery-dialog.component.html -->
+<div class="assign-dialog-container">
+  <!-- Header -->
+  <div class="dialog-header">
+    <h2 mat-dialog-title>
+      <mat-icon color="primary" class="header-icon">assignment</mat-icon>
+      {{ title }}
+    </h2>
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <mat-dialog-content class="dialog-content">
+    <!-- Delivery Information -->
+    <div class="delivery-info-card">
+      <div class="info-header">
+        <mat-icon>local_shipping</mat-icon>
+        <h3>Informations de la livraison</h3>
+      </div>
+      <div class="info-content" [innerHTML]="getFormattedDeliveryInfo()"></div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="assignForm" class="assign-form">
+      <!-- Delivery Person Selection -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Sélectionner un livreur</mat-label>
+        <mat-select formControlName="deliveryPersonId" required>
+          <mat-option *ngFor="let person of getAvailableDeliveryPersons()" [value]="person.id">
+            <div class="person-option">
+              <mat-icon [class]="getVehicleIcon(person.vehicleType)">{{ getVehicleIcon(person.vehicleType) }}</mat-icon>
+              <span class="person-name">{{ person.name }}</span>
+              <span class="person-details">
+                {{ person.vehicleType }} • {{ person.assignedDeliveries }} livraisons
+                <span *ngIf="person.rating" class="rating">
+                  <mat-icon>star</mat-icon> {{ person.rating }}
+                </span>
+              </span>
+            </div>
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="assignForm.get('deliveryPersonId')?.hasError('required')">
+          Veuillez sélectionner un livreur
+        </mat-error>
+        <mat-hint *ngIf="getAvailableDeliveryPersons().length === 0" class="warning-hint">
+          <mat-icon>warning</mat-icon>
+          {{ getNoAvailablePersonsMessage() }}
+        </mat-hint>
+      </mat-form-field>
+
+      <!-- Estimated Delivery Time -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Heure de livraison estimée</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="estimatedDeliveryTime" required>
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <mat-hint>Heure à laquelle la livraison devrait être effectuée</mat-hint>
+        <mat-error *ngIf="assignForm.get('estimatedDeliveryTime')?.hasError('required')">
+          Veuillez spécifier une heure estimée
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Priority -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Priorité</mat-label>
+        <mat-select formControlName="priority" required>
+          <mat-option value="low">
+            <div class="priority-option">
+              <mat-icon class="low-priority">low_priority</mat-icon>
+              <span>Basse</span>
+            </div>
+          </mat-option>
+          <mat-option value="medium">
+            <div class="priority-option">
+              <mat-icon class="medium-priority">priority</mat-icon>
+              <span>Moyenne</span>
+            </div>
+          </mat-option>
+          <mat-option value="high">
+            <div class="priority-option">
+              <mat-icon class="high-priority">priority_high</mat-icon>
+              <span>Haute</span>
+            </div>
+          </mat-option>
+        </mat-select>
+        <mat-hint>Niveau de priorité de cette livraison</mat-hint>
+      </mat-form-field>
+
+      <!-- Notes -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Notes supplémentaires</mat-label>
+        <textarea 
+          matInput 
+          formControlName="notes" 
+          rows="3" 
+          placeholder="Instructions spéciales, remarques..."
+        ></textarea>
+        <mat-hint>Ces notes seront visibles par le livreur</mat-hint>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <!-- Actions -->
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button 
+      mat-button 
+      (click)="onCancel()"
+      class="cancel-button"
+    >
+      {{ cancelText }}
+    </button>
+    <button 
+      mat-raised-button 
+      color="primary"
+      (click)="onAssign()"
+      class="assign-button"
+      [disabled]="assignForm.invalid || getAvailableDeliveryPersons().length === 0"
+    >
+      <mat-icon>check</mat-icon>
+      {{ confirmText }}
+    </button>
+  </mat-dialog-actions>
+</div>

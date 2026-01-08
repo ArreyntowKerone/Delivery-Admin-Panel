@@ -1,0 +1,255 @@
+<!-- src/app/modules/dashboard/dashboard.component.html -->
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>Tableau de Bord</h1>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="refreshDashboard()" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+        Actualiser
+      </button>
+      <span class="last-updated">Dernière mise à jour: {{ now | date:'HH:mm:ss' }}</span>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <!-- Total Orders -->
+    <mat-card class="stat-card total-orders">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>shopping_cart</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.totalOrders }}</h2>
+          <p>Commandes totales</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Pending Deliveries -->
+    <mat-card class="stat-card pending">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>schedule</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.pending }}</h2>
+          <p>En attente</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- In Progress -->
+    <mat-card class="stat-card in-progress">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>local_shipping</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.inProgress }}</h2>
+          <p>En cours</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Delivered -->
+    <mat-card class="stat-card delivered">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.delivered }}</h2>
+          <p>Livrées</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Failed -->
+    <mat-card class="stat-card failed">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>error</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.failed }}</h2>
+          <p>Échouées</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Active Delivery Persons -->
+    <mat-card class="stat-card active-drivers">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.activeDeliveryPersons }}</h2>
+          <p>Livreurs actifs</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Revenue -->
+    <mat-card class="stat-card revenue">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>attach_money</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.totalRevenue | currency:'EUR':'symbol':'1.0-0' }}</h2>
+          <p>Chiffre d'affaires</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Avg Delivery Time -->
+    <mat-card class="stat-card avg-time">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>access_time</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h2>{{ stats.avgDeliveryTime }} min</h2>
+          <p>Temps moyen</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <!-- Delivery Status Chart -->
+<mat-card class="chart-card">
+  <mat-card-header>
+    <mat-card-title>Statut des Livraisons</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <ngx-charts-pie-chart
+      [results]="deliveryStatusChart.data"
+      [view]="deliveryStatusChart.view"
+      [scheme]="deliveryStatusChart.scheme"
+      [gradient]="deliveryStatusChart.gradient"
+      [legend]="deliveryStatusChart.legend"
+      [labels]="deliveryStatusChart.labels"
+      [doughnut]="deliveryStatusChart.doughnut"
+    ></ngx-charts-pie-chart>
+  </mat-card-content>
+</mat-card>
+
+<!-- Daily Deliveries Chart -->
+<mat-card class="chart-card">
+  <mat-card-header>
+    <mat-card-title>Livraisons par Jour</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <ngx-charts-bar-vertical
+      [results]="dailyDeliveriesChart.data"
+      [view]="dailyDeliveriesChart.view"
+      [scheme]="dailyDeliveriesChart.scheme"
+      [gradient]="dailyDeliveriesChart.gradient"
+      [legend]="dailyDeliveriesChart.legend"
+      [xAxis]="dailyDeliveriesChart.xAxis"
+      [yAxis]="dailyDeliveriesChart.yAxis"
+      [showXAxisLabel]="dailyDeliveriesChart.showXAxisLabel"
+      [xAxisLabel]="dailyDeliveriesChart.xAxisLabel"
+      [showYAxisLabel]="dailyDeliveriesChart.showYAxisLabel"
+      [yAxisLabel]="dailyDeliveriesChart.yAxisLabel"
+    ></ngx-charts-bar-vertical>
+  </mat-card-content>
+</mat-card>
+  </div>
+
+  <!-- Recent Deliveries -->
+  <mat-card class="recent-deliveries-card">
+    <mat-card-header>
+      <mat-card-title>Livraisons Récentes</mat-card-title>
+      <button mat-button color="primary" [routerLink]="['/deliveries']">
+        Voir toutes
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <table mat-table [dataSource]="recentDeliveries" class="mat-elevation-z0">
+        <!-- Order ID Column -->
+        <ng-container matColumnDef="orderId">
+          <th mat-header-cell *matHeaderCellDef>Commande</th>
+          <td mat-cell *matCellDef="let delivery">{{ delivery.orderId }}</td>
+        </ng-container>
+
+        <!-- Customer Column -->
+        <ng-container matColumnDef="customer">
+          <th mat-header-cell *matHeaderCellDef>Client</th>
+          <td mat-cell *matCellDef="let delivery">{{ delivery.customerName }}</td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let delivery">
+            <mat-chip [color]="getStatusColor(delivery.status)" selected>
+              {{ getStatusText(delivery.status) }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Delivery Person Column -->
+        <ng-container matColumnDef="deliveryPerson">
+          <th mat-header-cell *matHeaderCellDef>Livreur</th>
+          <td mat-cell *matCellDef="let delivery">
+            {{ delivery.deliveryPersonName || 'Non assigné' }}
+          </td>
+        </ng-container>
+
+        <!-- Time Column -->
+        <ng-container matColumnDef="time">
+          <th mat-header-cell *matHeaderCellDef>Heure</th>
+          <td mat-cell *matCellDef="let delivery">
+            {{ delivery.createdAt | date:'HH:mm' }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Active Delivery Persons -->
+  <mat-card class="active-drivers-card">
+    <mat-card-header>
+      <mat-card-title>Livreurs Actifs</mat-card-title>
+      <button mat-button color="primary" [routerLink]="['/delivery-persons']">
+        Gérer les livreurs
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="drivers-grid">
+        <mat-card *ngFor="let driver of activeDeliveryPersons" class="driver-card">
+          <mat-card-header>
+            <mat-card-title>{{ driver.name }}</mat-card-title>
+            <mat-card-subtitle>{{ driver.vehicleType }}</mat-card-subtitle>
+            <div class="driver-status" [class]="driver.status">
+              {{ driver.status === 'available' ? 'Disponible' : 'Occupé' }}
+            </div>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="driver-info">
+              <p><mat-icon>phone</mat-icon> {{ driver.phone }}</p>
+              <p><mat-icon>local_shipping</mat-icon> {{ driver.assignedDeliveries }} livraisons</p>
+              <p><mat-icon>star</mat-icon> Note: {{ driver.rating || 'N/A' }}</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

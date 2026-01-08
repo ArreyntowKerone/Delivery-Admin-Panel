@@ -1,1 +1,65 @@
-/* You can add global styles to this file, and also import other style files */
+/* src/styles.scss - Correct for Angular Material 21 */
+@use '@angular/material' as mat;
+
+// Include core styles
+@include mat.core();
+
+// Create theme with valid properties only
+$delivery-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$azure-palette,
+    tertiary: mat.$violet-palette,
+    // Note: 'error' is not a valid property here
+    // Error colors are derived from the system
+  ),
+  typography: (
+    brand-family: 'Roboto, sans-serif',
+    plain-family: 'Roboto, sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
+));
+
+// Apply theme to all components
+@include mat.all-component-themes($delivery-theme);
+
+// Global styles
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #fafafa;
+}
+
+// If you need custom colors, use CSS variables
+:root {
+  --success-color: #4caf50;
+  --success-light: #81c784;
+  --success-dark: #388e3c;
+  --warning-color: #ff9800;
+  --info-color: #2196f3;
+  --error-color: #f44336;
+}
+
+// Custom CSS classes for your app
+.mat-success {
+  background-color: var(--success-color);
+  color: white;
+}
+
+.mat-warning {
+  background-color: var(--warning-color);
+  color: white;
+}
+
+.mat-error {
+  background-color: var(--error-color);
+  color: white;
+}
+
+.mat-info {
+  background-color: var(--info-color);
+  color: white;
+}

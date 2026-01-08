@@ -1,0 +1,142 @@
+/* src/app/modules/deliveries/deliveries.component.scss */
+.deliveries-container {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+    color: #333;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+.filters-card {
+  margin-bottom: 24px;
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    align-items: end;
+
+    .search-field {
+      grid-column: span 2;
+    }
+  }
+}
+
+.form-card {
+  margin-bottom: 24px;
+
+  .delivery-form {
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+  }
+}
+
+.table-card {
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+
+    .customer-info, .address {
+      .phone, .address {
+        font-size: 0.85em;
+        color: #666;
+      }
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 4px;
+    }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+
+    mat-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    h3 {
+      margin: 16px 0;
+    }
+  }
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+
+  p {
+    margin-top: 16px;
+    font-size: 1.1em;
+    color: #555;
+  }
+}
+
+// Responsive
+@media (max-width: 960px) {
+  .filters-grid {
+    grid-template-columns: 1fr !important;
+
+    .search-field {
+      grid-column: span 1 !important;
+    }
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}

@@ -1,0 +1,124 @@
+<!-- src/app/modules/auth/pages/login/login.html -->
+<div class="login-page" role="main" aria-label="Page de connexion administrateur">
+  <!-- Background decoration (subtle, professional) -->
+  <div class="background-decoration" aria-hidden="true">
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+  </div>
+
+  <div class="login-container">
+    <mat-card class="login-card" elevation="8">
+      <!-- Header with branding -->
+      <div class="login-header">
+        <div class="brand-section">
+          <div class="logo">
+            <!-- <mat-icon class="logo-icon" aria-hidden="true" style="font-size: small;">local_shipping</mat-icon> -->
+            <span class="logo-title">DeliveryAdmin</span>
+          </div>
+          <div class="welcome-text">
+            <h1 id="login-title">Bienvenue</h1>
+            <p class="subtitle">Connectez-vous pour gérer vos livraisons</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <mat-card-content>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+          <!-- Email -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label style="margin-bottom: 2px;">Email professionnel</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              placeholder="admin@votreentreprise.com"
+              required
+            />
+            <mat-icon matPrefix>alternate_email</mat-icon>
+            <mat-error *ngIf="email?.touched && email?.invalid">
+              <span *ngIf="email?.hasError('required')">L'email est requis</span>
+              <span *ngIf="email?.hasError('email')">Format d'email invalide</span>
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Password -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Mot de passe</mat-label>
+            <input
+              matInput
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+                style="margin-right: 2px; font-size: smaller;"
+              type="button"
+              mat-icon-button
+              matSuffix
+              (click)="toggleShowPassword()"
+              [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              [attr.aria-pressed]="showPassword"
+            >
+              <mat-icon style="margin-right: 5px;">{{ showPassword ? 'Masquer ' : 'Montrer' }}</mat-icon>
+            </button>
+            <mat-icon matPrefix>lock_outline</mat-icon>
+            <mat-error *ngIf="password?.touched && password?.invalid">
+              <span *ngIf="password?.hasError('required')">Le mot de passe est requis</span>
+              <span *ngIf="password?.hasError('minlength')">Minimum 6 caractères</span>
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Options -->
+          <div class="form-options">
+            <mat-checkbox formControlName="rememberMe" color="primary">
+              Rester connecté
+            </mat-checkbox>
+            <a routerLink="/forgot-password" class="link">Mot de passe oublié ?</a>
+          </div>
+
+          <!-- Submit -->
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            class="submit-button"
+            [disabled]="loginForm.invalid || isLoading"
+          >
+            <mat-progress-spinner
+              *ngIf="isLoading"
+              diameter="20"
+              mode="indeterminate"
+              class="spinner"
+            ></mat-progress-spinner>
+            <span class="button-text" [class.loading]="isLoading">
+              <!-- <mat-icon class="button-icon">login</mat-icon> -->
+              Se connecter
+            </span>
+          </button>
+
+          <!-- Demo credentials (for development only) -->
+          <div class="demo-credentials" *ngIf="!isLoading">
+            <small>
+              <strong>Démo :</strong> admin@test.com • admin123
+            </small>
+          </div>
+        </form>
+      </mat-card-content>
+
+      <!-- Footer -->
+      <mat-card-actions class="login-footer">
+        <div class="footer-content">
+            <p class="footer-text">
+            <mat-icon fontSize="small">support</mat-icon>
+            Besoin d’assistance ? 
+            <a href="mailto:support@deliveryadmin.com" class="link">Contacter le support</a>
+            </p>
+        </div>
+    </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

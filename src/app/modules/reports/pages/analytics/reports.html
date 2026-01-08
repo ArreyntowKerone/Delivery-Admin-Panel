@@ -1,0 +1,407 @@
+<!-- src/app/modules/reports/pages/analytics/reports.html -->
+<div class="reports-container">
+  <!-- Header -->
+  <div class="reports-header">
+    <h1>Rapports & Analytics</h1>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="exportReport('excel')" [disabled]="isLoading">
+        <mat-icon>download</mat-icon>
+        Excel
+      </button>
+      <button mat-raised-button color="accent" (click)="exportReport('pdf')" [disabled]="isLoading">
+        <mat-icon>picture_as_pdf</mat-icon>
+        PDF
+      </button>
+      <button mat-button (click)="loadReports()" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+        Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form [formGroup]="reportForm" class="filters-form">
+        <div class="filters-grid">
+          <!-- Report Type -->
+          <mat-form-field appearance="outline">
+            <mat-label>Type de rapport</mat-label>
+            <mat-select formControlName="reportType" (selectionChange)="loadReports()">
+              <mat-option value="overview">Aperçu général</mat-option>
+              <mat-option value="performance">Performance des livreurs</mat-option>
+              <mat-option value="financial">Analyse financière</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Date Range Picker (Fixed syntax) -->
+          <mat-form-field appearance="outline">
+            <mat-label>Période</mat-label>
+            <mat-date-range-input [rangePicker]="picker">
+              <input matStartDate formControlName="start" placeholder="Début">
+              <input matEndDate formControlName="end" placeholder="Fin">
+            </mat-date-range-input>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-date-range-picker #picker></mat-date-range-picker>
+          </mat-form-field>
+
+          <!-- Apply Button -->
+          <button mat-raised-button color="primary" (click)="loadReports()" [disabled]="isLoading">
+            <mat-icon>filter_alt</mat-icon>
+            Appliquer
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Chargement des données...</p>
+  </div>
+
+  <!-- Content -->
+  <div [hidden]="isLoading">
+    <!-- Overview Section -->
+    <div *ngIf="reportForm.value.reportType === 'overview'">
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <mat-card class="summary-card total-deliveries">
+          <mat-card-content>
+            <div class="card-icon"><mat-icon>local_shipping</mat-icon></div>
+            <div class="card-content">
+              <h3>{{ overviewStats.totalDeliveries || 0 }}</h3>
+              <p>Livraisons totales</p>
+              <span class="trend positive" *ngIf="overviewStats.timeTrend > 0">
+                <mat-icon>trending_up</mat-icon> +{{ overviewStats.timeTrend }}%
+              </span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="summary-card success-rate">
+          <mat-card-content>
+            <div class="card-icon"><mat-icon>check_circle</mat-icon></div>
+            <div class="card-content">
+              <h3>{{ overviewStats.avgSuccessRate || 0 }}%</h3>
+              <p>Taux de réussite</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="summary-card avg-time">
+          <mat-card-content>
+            <div class="card-icon"><mat-icon>access_time</mat-icon></div>
+            <div class="card-content">
+              <h3>{{ overviewStats.avgDeliveryTime || 0 }} min</h3>
+              <p>Temps moyen de livraison</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="summary-card rating">
+          <mat-card-content>
+            <div class="card-icon"><mat-icon>star</mat-icon></div>
+            <div class="card-content">
+              <h3>{{ overviewStats.avgRating || 0 }}/5</h3>
+              <p>Note moyenne clients</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Charts Row 1 -->
+      <div class="charts-row">
+        <mat-card class="chart-card">
+          <mat-card-header>
+            <mat-card-title>Statut des Livraisons</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <ngx-charts-pie-chart
+              [results]="deliveryStatsChart.data"
+              [view]="deliveryStatsChart.view"
+              [scheme]="deliveryStatsChart.colorScheme"
+              [gradient]="deliveryStatsChart.gradient"
+              [labels]="true"
+              [doughnut]="false"
+            ></ngx-charts-pie-chart>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="chart-card">
+          <mat-card-header>
+            <mat-card-title>Livraisons par Jour</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <ngx-charts-line-chart
+              [results]="dailyDeliveriesChart.data"
+              [view]="dailyDeliveriesChart.view"
+              [scheme]="dailyDeliveriesChart.colorScheme"
+              [xAxis]="dailyDeliveriesChart.xAxis"
+              [yAxis]="dailyDeliveriesChart.yAxis"
+              [legend]="dailyDeliveriesChart.legend"
+              [showXAxisLabel]="dailyDeliveriesChart.showXAxisLabel"
+              [showYAxisLabel]="dailyDeliveriesChart.showYAxisLabel"
+              [xAxisLabel]="dailyDeliveriesChart.xAxisLabel"
+              [yAxisLabel]="dailyDeliveriesChart.yAxisLabel"
+            ></ngx-charts-line-chart>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Charts Row 2 -->
+      <div class="charts-row">
+        <mat-card class="chart-card">
+          <mat-card-header>
+            <mat-card-title>Temps de Livraison</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <ngx-charts-bar-vertical
+              [results]="deliveryTimeChart.data"
+              [view]="deliveryTimeChart.view"
+              [scheme]="deliveryTimeChart.colorScheme"
+              [xAxis]="deliveryTimeChart.xAxis"
+              [yAxis]="deliveryTimeChart.yAxis"
+              [showXAxisLabel]="deliveryTimeChart.showXAxisLabel"
+              [showYAxisLabel]="deliveryTimeChart.showYAxisLabel"
+              [xAxisLabel]="deliveryTimeChart.xAxisLabel"
+              [yAxisLabel]="deliveryTimeChart.yAxisLabel"
+            ></ngx-charts-bar-vertical>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="chart-card">
+          <mat-card-header>
+            <mat-card-title>Priorité des Livraisons</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <ngx-charts-pie-chart
+              [results]="priorityChart.data"
+              [view]="priorityChart.view"
+              [scheme]="priorityChart.colorScheme"
+              [labels]="priorityChart.labels"
+              [doughnut]="true"
+            ></ngx-charts-pie-chart>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Top Performers -->
+      <mat-card class="table-card">
+        <mat-card-header>
+          <mat-card-title>Top 10 Livreurs</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <table mat-table [dataSource]="topPerformers">
+            <ng-container matColumnDef="position">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let element">{{ element.position }}</td>
+            </ng-container>
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Livreur</th>
+              <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="deliveries">
+              <th mat-header-cell *matHeaderCellDef>Livraisons</th>
+              <td mat-cell *matCellDef="let element">{{ element.deliveries }}</td>
+            </ng-container>
+            <ng-container matColumnDef="avgTime">
+              <th mat-header-cell *matHeaderCellDef>Temps moyen</th>
+              <td mat-cell *matCellDef="let element">{{ element.avgTime }} min</td>
+            </ng-container>
+            <ng-container matColumnDef="rating">
+              <th mat-header-cell *matHeaderCellDef>Note</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="rating">
+                  <mat-icon *ngFor="let star of getStars(element.rating)">star</mat-icon>
+                  <mat-icon *ngFor="let star of getEmptyStars(element.rating)">star_border</mat-icon>
+                  <span>{{ element.rating | number:'1.1-1' }}</span>
+                </div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let element">
+                <mat-chip [color]="getStatusColor(element.status)" selected>
+                  {{ getStatusText(element.status) }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['position', 'name', 'deliveries', 'avgTime', 'rating', 'status']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['position', 'name', 'deliveries', 'avgTime', 'rating', 'status']"></tr>
+          </table>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Performance Section -->
+    <div *ngIf="reportForm.value.reportType === 'performance'">
+      <div class="performance-summary">
+        <mat-card class="chart-card large">
+          <mat-card-header>
+            <mat-card-title>Performance par Livreur</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <ngx-charts-bar-horizontal
+              [results]="performanceChart.data"
+              [view]="performanceChart.view"
+              [scheme]="performanceChart.colorScheme"
+              [xAxis]="performanceChart.xAxis"
+              [yAxis]="performanceChart.yAxis"
+              [legend]="performanceChart.legend"
+              [showXAxisLabel]="performanceChart.showXAxisLabel"
+              [showYAxisLabel]="performanceChart.showYAxisLabel"
+              [xAxisLabel]="performanceChart.xAxisLabel"
+              [yAxisLabel]="performanceChart.yAxisLabel"
+              [gradient]="performanceChart.gradient"
+            ></ngx-charts-bar-horizontal>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="performance-metrics">
+          <mat-card class="metric-card">
+            <mat-card-content>
+              <h3>Indicateurs Clés</h3>
+              <div class="metric-grid">
+                <div class="metric-item">
+                  <mat-icon>check_circle</mat-icon>
+                  <div>
+                    <span class="metric-value">{{ performanceStats.avgSuccessRate }}%</span>
+                    <span class="metric-label">Taux de réussite</span>
+                  </div>
+                </div>
+                <div class="metric-item">
+                  <mat-icon>access_time</mat-icon>
+                  <div>
+                    <span class="metric-value">{{ performanceStats.avgDeliveryTime }} min</span>
+                    <span class="metric-label">Temps moyen</span>
+                  </div>
+                </div>
+                <div class="metric-item">
+                  <mat-icon>star</mat-icon>
+                  <div>
+                    <span class="metric-value">{{ performanceStats.avgRating }}/5</span>
+                    <span class="metric-label">Note moyenne</span>
+                  </div>
+                </div>
+                <div class="metric-item">
+                  <mat-icon>trending_up</mat-icon>
+                  <div>
+                    <span class="metric-value">{{ performanceStats.efficiency }}%</span>
+                    <span class="metric-label">Efficacité</span>
+                  </div>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Detailed Table -->
+      <mat-card class="table-card">
+        <mat-card-header>
+          <mat-card-title>Performance Détaillée</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <table mat-table [dataSource]="performanceData" matSort>
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Livreur</th>
+              <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let element">
+                <mat-chip [color]="getStatusColor(element.status)" selected>
+                  {{ getStatusText(element.status) }}
+                </mat-chip>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="deliveries">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Livraisons</th>
+              <td mat-cell *matCellDef="let element">{{ element.deliveries }}</td>
+            </ng-container>
+            <ng-container matColumnDef="avgTime">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Temps moyen</th>
+              <td mat-cell *matCellDef="let element">
+                {{ element.avgTime }} min
+                <span [class]="'time-rating ' + (element.avgTime <= 30 ? 'good' : element.avgTime <= 45 ? 'average' : 'poor')">
+                  {{ getTimeRating(element.avgTime) }}
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="rating">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="stars">
+                  <mat-icon *ngFor="let star of getStars(element.rating)">star</mat-icon>
+                  <mat-icon *ngFor="let star of getEmptyStars(element.rating)">star_border</mat-icon>
+                </div>
+                <span>{{ element.rating | number:'1.1-1' }}</span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['name', 'status', 'deliveries', 'avgTime', 'rating']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['name', 'status', 'deliveries', 'avgTime', 'rating']"></tr>
+          </table>
+
+          <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Financial Section -->
+    <div *ngIf="reportForm.value.reportType === 'financial'">
+      <div class="coming-soon">
+        <mat-icon>monetization_on</mat-icon>
+        <h2>Analyse Financière</h2>
+        <p>Cette section est en cours de développement</p>
+        <p>Elle inclura bientôt : revenus, coûts, marges, et prévisions</p>
+      </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="export-section">
+      <mat-card class="export-card">
+        <mat-card-header>
+          <mat-card-title>Exporter le Rapport</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="export-options">
+            <button mat-stroked-button (click)="exportReport('excel')" class="export-btn">
+              <mat-icon>table_chart</mat-icon> Excel (XLSX)
+            </button>
+            <button mat-stroked-button (click)="exportReport('pdf')" class="export-btn">
+              <mat-icon>picture_as_pdf</mat-icon> PDF
+            </button>
+            <button mat-stroked-button (click)="exportReport('csv')" class="export-btn">
+              <mat-icon>grid_on</mat-icon> CSV
+            </button>
+          </div>
+
+          <div class="custom-export" *ngIf="customExportForm">
+            <h3>Options avancées</h3>
+            <form [formGroup]="customExportForm">
+              <mat-form-field>
+                <mat-label>Format</mat-label>
+                <mat-select formControlName="format">
+                  <mat-option value="excel">Excel</mat-option>
+                  <mat-option value="pdf">PDF</mat-option>
+                  <mat-option value="csv">CSV</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-checkbox formControlName="includeCharts">Inclure les graphiques</mat-checkbox>
+              <mat-checkbox formControlName="includeTables">Inclure les tableaux</mat-checkbox>
+
+              <button mat-raised-button color="primary" (click)="customExport()">
+                Exporter personnalisé
+              </button>
+            </form>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

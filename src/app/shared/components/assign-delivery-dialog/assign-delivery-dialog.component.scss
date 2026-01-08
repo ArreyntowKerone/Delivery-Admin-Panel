@@ -1,0 +1,262 @@
+/* src/app/shared/components/assign-delivery-dialog/assign-delivery-dialog.component.scss */
+.assign-dialog-container {
+  min-width: 400px;
+  max-width: 600px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 20px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .header-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .close-button {
+    color: #666;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #333;
+    }
+  }
+}
+
+.dialog-content {
+  padding: 0 24px 20px;
+  margin: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+
+  .delivery-info-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+    border-left: 4px solid #2196f3;
+
+    .info-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+
+      mat-icon {
+        color: #2196f3;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        color: #333;
+      }
+    }
+
+    .info-content {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #555;
+
+      ::ng-deep {
+        strong {
+          color: #333;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
+  .assign-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .full-width {
+      width: 100%;
+    }
+
+    .person-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+
+      .person-name {
+        font-weight: 500;
+        min-width: 120px;
+      }
+
+      .person-details {
+        color: #666;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .rating {
+          display: flex;
+          align-items: center;
+          gap: 2px;
+          color: #ff9800;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+          }
+        }
+      }
+
+      mat-icon {
+        color: #666;
+      }
+    }
+
+    .priority-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .low-priority {
+        color: #4caf50;
+      }
+
+      .medium-priority {
+        color: #ff9800;
+      }
+
+      .high-priority {
+        color: #f44336;
+      }
+    }
+
+    .warning-hint {
+      color: #f57c00;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+}
+
+.dialog-actions {
+  padding: 16px 24px;
+  margin: 0;
+  background: #f9f9f9;
+  border-top: 1px solid #eee;
+  border-radius: 0 0 8px 8px;
+
+  .cancel-button {
+    color: #666;
+    padding: 8px 24px;
+    font-weight: 500;
+
+    &:hover {
+      background-color: #f0f0f0;
+    }
+  }
+
+  .assign-button {
+    padding: 8px 32px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+
+    &:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Animation for dialog
+:host {
+  animation: dialogEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes dialogEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// Responsive design
+@media (max-width: 600px) {
+  .assign-dialog-container {
+    min-width: 280px;
+    max-width: 90vw;
+  }
+
+  .dialog-header {
+    padding: 16px 20px 0;
+
+    h2 {
+      font-size: 18px;
+    }
+  }
+
+  .dialog-content {
+    padding: 0 20px 16px;
+  }
+
+  .dialog-actions {
+    padding: 12px 20px;
+    flex-direction: column;
+    gap: 10px;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .person-option {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 4px !important;
+
+    .person-name {
+      min-width: auto !important;
+    }
+  }
+}

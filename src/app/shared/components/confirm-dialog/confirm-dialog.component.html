@@ -1,0 +1,46 @@
+<!-- src/app/shared/components/confirm-dialog/confirm-dialog.component.html -->
+<div class="confirm-dialog-container">
+  <!-- Header -->
+  <div class="dialog-header" *ngIf="title">
+    <h2 mat-dialog-title>
+      <mat-icon [color]="getIconColor()" class="header-icon" *ngIf="icon">
+        {{ icon }}
+      </mat-icon>
+      {{ title }}
+    </h2>
+    <button mat-icon-button class="close-button" (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <mat-dialog-content class="dialog-content">
+    <div class="message-container">
+      <mat-icon [color]="getIconColor()" class="message-icon" *ngIf="icon && !title">
+        {{ icon }}
+      </mat-icon>
+      <div class="message-text" [innerHTML]="message"></div>
+    </div>
+  </mat-dialog-content>
+
+  <!-- Actions -->
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button 
+      mat-button 
+      *ngIf="showCancel"
+      (click)="onCancel()"
+      class="cancel-button"
+    >
+      {{ cancelText }}
+    </button>
+    <button 
+      mat-raised-button 
+      [color]="getButtonColor()"
+      (click)="onConfirm()"
+      class="confirm-button"
+      [class.dangerous]="dangerous"
+    >
+      {{ confirmText }}
+    </button>
+  </mat-dialog-actions>
+</div>
